@@ -1,0 +1,28 @@
+services:
+  qwen-vllm:
+    build: .
+    image: qwen3.5-vllm:latest
+    container_name: qwen3.5-vllm
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/models
+    environment:
+      - MODEL_PATH=/models/Qwen3.5-9B
+      - PORT=8000
+      - MAX_MODEL_LEN=4096
+      - TENSOR_PARALLEL_SIZE=1
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
